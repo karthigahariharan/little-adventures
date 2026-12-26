@@ -14,7 +14,7 @@ dialog{max-width:min(420px,94vw);border:0;padding:25px;border-radius:20px;color:
 @media(max-width:650px){section{grid-template-columns:1fr}.hero{padding:22px}.hero:before{width:60px;height:60px;right:4%}.hero:after{top:82%;width:40%}h1{font-size:32px}nav{gap:6px}nav button{padding:9px 11px}header{font-size:20px}}
 #sources{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}#tools select{width:auto}</style>
 <main><header>✳ Little Adventures <small>KIRKLAND, WA</small></header>
-<div class=hero><small id=week></small><h1>One little outing.<br>One big adventure.</h1><div id=score></div></div>
+<div class=hero><small id=week></small><h1>One little outing.<br>One big adventure.</h1></div>
 <nav id=tabs></nav><div class=bar id=tools></div><div id=status role=status></div><section id=cards></section>
 <footer><b>Explore local calendars</b><div id="sources"></div><p>Confirm hours, access, tickets and class availability before you go. Plans stay in this browser.</p></footer></main>
 <dialog id=modal><form id=editor><h2 id=heading></h2><label>Plan name<input required maxlength=100 id=nameField></label><label>Counts toward<select id=kind><option>Little</option><option>Big</option></select></label><label>Date<input type=date required id=day></label><label>Time in Kirkland<input type=time id=clock></label><label>Notes or rainy-day backup<input id=note maxlength=300></label><div class=bar><button type=button onclick="modal.close()">Cancel</button><button class=primary>Save plan</button></div></form></dialog>
@@ -28,6 +28,62 @@ const calendars={"Kirkland": "https://www.kirklandwa.gov/Whats-Happening/Communi
 let area="All Washington"
 const nearby=Object.keys(calendars).slice(0,7)
 const ideas=[
+["Little","A live set at Crossroads","Bellevue · 45 min","Check the Crossroads stage lineup, grab a snack and stay for one set. Check the actual act before heading out.","https://crossroadsbellevue.com/events/",null,null,"Little","",null,"Music"],
+["Little","The $10 bakery draft","Kirkland · 30 min","Pick a bakery you usually pass. Split your budget between a familiar pastry and something you cannot name.","",null,null,"Little","",null,"Food"],
+["Little","A two-player lunch break","Bothell · 60 min","Take a short card game to Zulu’s. Play a best-of-three match over lunch.","https://zulusgames.com/pages/visit-us",null,null,"Little","",null,"Games"],
+["Little","One climb, three ways","Bellevue · 60 min","Ask Edgeworks for a beginner orientation. Try the same easy route using different footholds.","https://edgeworksclimbing.com/bellevue/location.html",null,null,"Little","",null,"Move"],
+["Little","The library wildcard","Nearby · 25 min","Go to a shelf you never visit. Read the first page of three books and borrow the one that surprises you.","",null,null,"Little","",null,"Culture"],
+["Little","A dumpling detour","Bellevue · 45 min","Pick a dumpling spot and split two fillings. Vote on the dipping sauce you would recreate.","",null,null,"Little","",null,"Food"],
+["Little","Hand-print a tea towel","At home · 30 min","Cut a potato into a leaf stamp. Use fabric paint on an old towel to build a border.","",null,null,"Little","",null,"Make"],
+["Little","Learn one dance step","At home · 15 min","Clear a little space, pick a beginner salsa lesson and practice the basic step through one song.","",null,null,"Little","",null,"Move"],
+["Little","Pocket scavenger hunt","Nearby · 20 min","Find a spiral, a reflection and an object older than you. Make a three-photo collage.","",null,null,"Little","",null,"Games"],
+["Little","Pick your next local gig","Kirkland · 20 min","Explore the performance calendar, sample two artists and pick a show to invite a friend to.","https://www.kpcenter.org/",null,null,"Little","",null,"Music"],
+["Little","Chai tasting for one","At home · 20 min","Split a pot of tea. Try fresh ginger in one cup and crushed cardamom in the other.","",null,null,"Little","",null,"Food"],
+["Little","A thrift-store time capsule","Redmond · 40 min","Search for one object from your childhood decade. Send a picture to someone who will remember it.","",null,null,"Little","",null,"Culture"],
+["Little","A toddler-led expedition","Neighborhood · 20 min","At each safe fork offer two directions. Follow your little explorer and collect a favorite leaf.","",null,null,"Little","",null,"Family"],
+["Little","The kitchen orchestra","At home · 15 min","Put out bowls and wooden spoons. Copy each other’s rhythms, then trade who leads.","",null,null,"Little","",null,"Family"],
+["Little","Cloud postcards","Nearby · 15 min","Find a wide view, trace the skyline and write a two-line weather report for a friend.","",null,null,"Little","",null,"Nature"],
+["Big","A morning at KidsQuest","Bellevue · Half day","Start with hands-on play. Pack spare clothes and leave room for an early lunch before nap time.","https://www.visitbellevue.com/things-to-do/attractions/kidsquest-childrens-museum/",null,null,"Big","",null,"Family"],
+["Big","Watch molten glass take shape","Tacoma · Half day","Check the Museum of Glass Hot Shop schedule. Watch a demonstration and walk the waterfront.","https://www.museumofglass.org/",null,null,"Big","",null,"Culture"],
+["Big","Lake Union from the water","Seattle · Half day","Check the Center for Wooden Boats public sail dates and reservation rules. Bring a picnic for the shore.","https://www.cwb.org/public-sail",null,null,"Big","",null,"Nature"],
+["Big","Inside an aircraft factory","Mukilteo · Half day","Check tour availability and minimum height before booking Boeing Future of Flight. Pair with lunch by the ferry.","https://www.boeingfutureofflight.com/visit",null,null,"Big","",null,"Culture"],
+["Big","From cocoa bean to chocolate","Tukwila · Half day","Reserve a Maeve chocolate factory tour. Check age limits, then take a favorite bar home for a tasting.","https://maevechocolate.com/pages/seattle-chocolate-factory-tour",null,null,"Big","",null,"Food"],
+["Big","A morning under the reef","Seattle · Half day","Visit the Ocean Pavilion and look for rays. Take a waterfront snack break before heading back.","https://www.seattleaquarium.org/explore-the-aquarium/campus/ocean-pavilion/",null,null,"Big","",null,"Family"],
+["Big","A cockpit scavenger hunt","Seattle · Half day","Pick two aircraft from different decades at the Museum of Flight and compare their instruments.","https://www.museumofflight.org/visit/",null,null,"Big","",null,"Culture"],
+["Big","A progressive lunch","Bellevue · 3 hours","Choose three stops within walking distance. Have a small starter, a shared main and a dessert at different places.","",null,null,"Big","",null,"Food"],
+["Big","Ride the ferry to Bainbridge","Seattle · Full day","Check the sailing schedule, walk on from Seattle and spend the afternoon browsing Winslow before returning.","https://wsdot.com/ferries/schedule/",null,null,"Big","",null,"Nature"],
+["Big","A bookbinding afternoon","At home · 2 hours","Fold watercolor paper into a tiny travel journal. Stitch the spine and illustrate the first page with a neighborhood map.","",null,null,"Big","",null,"Make"],
+["Big","Build a mystery afternoon","Bothell · 3 hours","Meet friends for a cooperative game at Zulu’s. Stay for lunch and let the newest player choose the next game.","https://zulusgames.com/pages/visit-us",null,null,"Big","",null,"Games"],
+["Big","A two-town bike picnic","Redmond · Half day","Choose a section of the Sammamish River Trail toward Woodinville. Pack lunch and set a turnaround time.","",null,null,"Big","",null,"Move"],
+["Big","A show and a supper","Kirkland · Evening","Find a concert at Kirkland Performance Center. Pick a meal inspired by the artist’s home region.","https://www.kpcenter.org/",null,null,"Big","",null,"Music"],
+["Dates","A pinball tournament","Seattle · 90 min","At the Pinball Museum each pick a machine from a different decade. Winner chooses dessert.","https://seattlepinballmuseum.com/",null,null,"Little","",null,"Games"],
+["Dates","Cook somewhere else","Kirkland · Evening","Check Sur La Table for a hands-on dinner class for two. Choose a dish neither of you has made.","https://www.surlatable.com/locations/wa/kirkland/cooking-classes-4.html",null,null,"Little","",null,"Food"],
+["Dates","A living-room listening party","At home · 30 min","Each choose a song from school, one from when you met and one for your next road trip. Tell the stories behind them.","",null,null,"Little","",null,"Music"],
+["Dates","The $12 surprise swap","Nearby · 45 min","Give each other 15 minutes in the same store to find a tiny gift and explain the choice over coffee.","",null,null,"Little","",null,"Games"],
+["Dates","A first salsa lesson","Bellevue · Evening","Find a basic class at Salsa y Motion. Confirm the studio and meet for a drink afterward.","https://salsaymotion.com/",null,null,"Little","",null,"Move"],
+["Dates","A museum date with a twist","Seattle · 2 hours","At SAM, secretly pick the painting you think the other would hang at home. Reveal over dessert.","https://www.seattleartmuseum.org/whats-on/programs/free-first-thursday",null,null,"Little","",null,"Culture"],
+["Dates","A dosa flight for two","At home · 45 min","Make three miniature dosas each. Try a new filling, trade plates and rate them.","",null,null,"Little","",null,"Food"],
+["Dates","Blind portrait night","At home · 20 min","Draw each other without looking down at the paper. Frame the funniest pair on the fridge.","",null,null,"Little","",null,"Make"],
+["Dates","Hot cocoa at blue hour","Kirkland · 40 min","Bring a thermos to the waterfront before sunset. Take turns choosing a place to explore next month.","",null,null,"Little","",null,"Nature"],
+["Dates","Dinner and one live set","Bellevue · 90 min","Check the Crossroads performance calendar. Choose dinner for each other and sit near the stage.","https://crossroadsbellevue.com/events/",null,null,"Little","",null,"Music"],
+["Dates","A puzzle café for two","At home · 40 min","Make two coffees, put away phones and solve a crossword together. Each gets one hint.","",null,null,"Little","",null,"Games"],
+["Classes","Fresh pasta by hand","Kirkland · Sur La Table","Look for a hands-on pasta class. Start with rolling and filling, then recreate a small batch at home.","https://www.surlatable.com/locations/wa/kirkland/cooking-classes-4.html",null,null,"Little","",null,"Food"],
+["Classes","A pastry workshop","Kirkland · Sur La Table","Check for beginner baking sessions. Choose one technique to practice again on Sunday.","https://www.surlatable.com/locations/wa/kirkland/cooking-classes-4.html",null,null,"Little","",null,"Food"],
+["Classes","Basic salsa","Bellevue · Salsa y Motion","Start with a basic salsa session. Check the current studio location and partner policy.","https://salsaymotion.com/",null,null,"Little","",null,"Music"],
+["Classes","Intro to climbing","Bellevue · Edgeworks","Ask for an introductory session covering equipment, footwork and gym etiquette.","https://edgeworksclimbing.com/bellevue/location.html",null,null,"Little","",null,"Move"],
+["Classes","Arrange seasonal flowers","Woodinville · Flori","Check the floral design workshop calendar. Look for a single session on shape and color.","https://shop.flori.flowers/pages/workshops",null,null,"Little","",null,"Make"],
+["Classes","Shape hot glass","Seattle · Seattle Glassblowing Studio","Browse introductory glass experiences. Check age requirements and pickup timing.","https://seattleglassblowing.com/?page_id=81",null,null,"Little","",null,"Make"],
+["Classes","Improv for beginners","Seattle · Unexpected Productions","Look for an introductory session on listening and spontaneous storytelling.","https://www.unexpectedproductions.org/classes-2/",null,null,"Little","",null,"Culture"],
+["Classes","Basic bachata","Bellevue · Salsa y Motion","Try a basic bachata session and compare the rhythm with salsa before picking a series.","https://salsaymotion.com/",null,null,"Little","",null,"Move"],
+["Classes","An acrylic landscape","Kirkland · Kirkland Arts Center","Browse acrylic classes. Bring a photo of the lake to practice mixing muted greens.","https://kirklandartscenter.org/painting-printmaking-amp-other-2d-art-classes/",null,null,"Little","",null,"Make"],
+["Events","Downtown ice skating","Downtown Park","Check skate rentals and choose a session.","https://bellevuewa.gov/events/bellevue-downtown-ice-rink-2","2026-11-13","","Big","Bellevue","2027-01-18"],
+["Events","Forestella in concert","Benaroya Hall","Check seats for this Korean crossover vocal performance.","https://seattlesymphony.org/pdps/benaroyahall/bh-calendar/2026-2027/27-forestella-beyond-across-horizon/","2027-01-23","","Big","Seattle",""],
+["Events","Winterfest","Seattle Center","Check the daily program for winter displays and performances.","https://seattlecenter.com/events/featured-events/winterfest","2026-11-27","","Big","Seattle","2026-12-31"],
+["Events","Seattle Boat Show","Lumen Field & Bell Harbor","Choose a venue and check exhibit hours.","https://seattleboatshow.com/","2027-02-05","","Big","Seattle","2027-02-13"],
+["Events","My Funny Valentine","Village Theatre","Plan a cabaret date and confirm the showtime.","https://www.visitissaquahwa.com/event/new-village-theatre-presents-my-funny-valentine-a-cabaret/","2027-02-13","","Big","Issaquah",""],
+["Events","Northwest Flower & Garden Festival","Seattle Convention Center","Explore display gardens and look for a live demonstration.","https://www.gardenshow.com/plan-your-visit","2027-02-17","","Big","Seattle","2027-02-21"],
+["Events","Free First Thursday","Seattle Art Museum","Pick a gallery and sketch your favorite work in pencil if allowed.","https://www.seattleartmuseum.org/whats-on/programs/free-first-thursday","2027-01-07","","Big","Seattle",""],
+
 ['Little','A bird walk at Juanita Bay','35 min · Kirkland','Bring coffee. Find one bird on the wetland and sketch its shape before heading home.',bay],
 ['Little','A color hunt','20 min · Neighborhood','Pick a shade of blue and photograph five things that match. Make one your phone wallpaper.'],
 ['Little','A tiny painting for the foyer','25 min · At home','Draw three birds in one continuous line. Add a single gold detail. Save the sketch for a larger canvas.'],
@@ -59,6 +115,9 @@ const ideas=[
 ['Events','Rose Hill Meadows restoration','Kirkland · Volunteer outing','Check the city calendar for sign-up and meeting details.','https://www.kirklandwa.gov/Eventbrite/Rose-Hill-Meadows-Park-Habitat-Restoration-Volunteer-Event-2005724092754','2027-01-09','','Big','Kirkland'],
 ['Events','Green Kirkland at Highlands Park','1:30–3:30 pm · Kirkland','Choose the Highlands Park session. Pre-register with Green Kirkland.','https://www.kirklandwa.gov/Whats-Happening/Community-Events/Parks-and-Community-Services/Green-Kirkland/MLK-Jr.-Day-of-Service-2027-GKP','2027-01-18','13:30','Big','Kirkland']
 ]
+const topics=['Nature','Make','Make','Move','Culture','Nature','Make','Nature','Make','Nature','Make','Food','Make','Make','Make','Make','Culture','Culture','Games']
+ideas.filter(a=>a[0]!=='Events'&&!a[10]).forEach((a,i)=>a[10]=topics[i])
+let topic='All interests',kindFilter='All ideas',limit=12
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles'}).format(new Date())
 const date=s=>new Date(s+'T12:00:00Z'), shift=(s,n)=>new Date(+date(s)+86400000*n).toISOString().slice(0,10)
 const monday=shift(today,-((date(today).getUTCDay()+6)%7))
@@ -88,10 +147,36 @@ $('editor').onsubmit=e=>{
  plans.push({title:$('nameField').value,kind:$('kind').value,day:$('day').value,time:$('clock').value,note:$('note').value,url:current?.[4]})
  $('modal').close();view='My plans';save()
 }
+const pools={},sizes={Little:3,Big:3,Dates:2,Classes:2}
+function rotate(list,n){return list.slice(n%list.length).concat(list.slice(0,n%list.length))}
+for(const [type,size] of Object.entries(sizes)){
+ const base=ideas.filter(a=>a[0]===type)
+ let rest=rotate(base,Math.floor(+date(today)/86400000)*(size+1)),queue=[]
+ while(rest.length){
+  const recent=queue.slice(1-size)
+  let i=rest.findIndex(a=>!recent.some(b=>a[10]===b[10]||a[2].split(' · ')[0]===b[2].split(' · ')[0]))
+  if(i<0)i=rest.findIndex(a=>!recent.some(b=>a[10]===b[10]))
+  queue.push(rest.splice(Math.max(0,i),1)[0])
+ }
+ pools[type]={shown:queue.slice(0,size),more:queue.slice(size)}
+}
+function swap(a){
+ const {shown,more}=pools[a[0]]
+ shown[shown.indexOf(a)]=more.shift()
+ more.push(a)
+ render()
+}
+function filterMenu(label,options,value,apply){
+ const m=el($('tools'),'select','')
+ m.setAttribute('aria-label',label)
+ for(const option of options)el(m,'option',option)
+ m.value=value
+ m.onchange=()=>{apply(m.value);limit=12;render()}
+}
 function card(a,p){
  const [type,title,place,desc,url,d]=a
  const c=el($('cards'),'article','')
- el(c,'small',(d?fmt(d)+' · ':'')+type+(a[8]?' · '+a[8]:'')+(a[9]?' · through '+fmt(a[9]):''))
+ el(c,'small',(d?fmt(d)+' · ':'')+type+(a[10]?' · '+a[10]:'')+(a[8]?' · '+a[8]:'')+(a[9]?' · through '+fmt(a[9]):''))
  el(c,'h2',title);el(c,'b',place);el(c,'p',desc)
  if(url&&/^https:\/\//.test(url)){let link=el(c,'a',type==='Classes'?'See class schedule ↗':'View details ↗');link.href=url;link.target='_blank';link.rel='noopener'}
  const bar=el(c,'div','','bar')
@@ -100,26 +185,33 @@ function card(a,p){
  el(bar,'button','Remove','',()=>{plans.splice(plans.indexOf(p),1);save()})
  }else{
  el(bar,'button','Plan this','primary',()=>edit(a))
- if(view==='Today'&&type!=='Events')el(bar,'button','Swap','',()=>{offset[type]=(offset[type]||0)+1;render()})
+ if(view==='Today'&&type!=='Events')el(bar,'button','Swap','',()=>{swap(a)})
  }
 }
 function render(){
  for(let id of ['tabs','cards','tools'])$(id).replaceChildren()
  $('week').textContent=fmt(monday)+' – '+fmt(shift(monday,6))
- $('score').textContent=['Little','Big'].map(k=>k+' '+(plans.some(p=>p.kind===k&&p.day>=monday&&p.day<shift(monday,7)&&p.done)?'✓ done':plans.some(p=>p.kind===k&&p.day>=monday&&p.day<shift(monday,7))?'planned':'open')).join('  ·  ')
- for(let v of ['Today','Events','Dates','Classes','My plans'])el($('tabs'),'button',v,v===view?'active':'',()=>{view=v;render()})
+ if(view==='My plans')el($('tools'),'small',['Little','Big'].map(k=>k+' '+(plans.some(p=>p.kind===k&&p.day>=monday&&p.day<shift(monday,7)&&p.done)?'✓ done':plans.some(p=>p.kind===k&&p.day>=monday&&p.day<shift(monday,7))?'planned':'open')).join('  ·  '))
+ for(let v of ['Today','Explore','Events','Dates','Classes','My plans'])el($('tabs'),'button',v,v===view?'active':'',()=>{view=v;render()})
  el($('tools'),'h2',view==='Today'?fmt(today):view==='Events'?'Upcoming events':view)
  el($('tools'),'button','+ Add your own','',()=>edit())
  let events=ideas.filter(a=>a[0]==='Events'&&(a[9]||a[5])>=today).sort((a,b)=>a[5].localeCompare(b[5]))
  if(view==='Today'){
- for(let k of ['Little','Big','Dates','Classes']){
- let pool=ideas.filter(a=>a[0]===k)
- card(pool[(Math.floor(+date(k==='Big'?monday:today)/86400000)+(offset[k]||0))%pool.length])
- }
  const local=events.filter(a=>nearby.includes(a[8]))
  const picks=[...local,...events.filter(a=>!local.includes(a))]
  const first=picks[0], second=picks.find(a=>a[8]!==first[8])||picks[1]
- ;[first,second].filter(Boolean).forEach(a=>card(a))
+ for(let i=0;i<3;i++){
+  for(const pool of Object.values(pools))if(pool.shown[i])card(pool.shown[i])
+  if(i===0)[first,second].filter(Boolean).forEach(a=>card(a))
+ }
+ }else if(view==='Explore'){
+ const all=ideas.filter(a=>a[0]!=='Events')
+ filterMenu('Activity type',['All ideas',...Object.keys(sizes)],kindFilter,v=>kindFilter=v)
+ filterMenu('Interest',['All interests',...new Set(all.map(a=>a[10]))],topic,v=>topic=v)
+ const list=all.filter(a=>(kindFilter==='All ideas'||kindFilter===a[0])&&(topic==='All interests'||topic===a[10]))
+ el($('tools'),'small',list.length?list.length+' ideas':'Try another interest or activity type')
+ list.slice(0,limit).forEach(a=>card(a))
+ if(list.length>limit)el($('cards'),'button','More ideas ('+(list.length-limit)+')','primary',()=>{const y=window.scrollY;limit+=12;render();window.scrollTo(0,y)})
  }else if(view==='My plans'){
  plans.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time)).forEach(p=>card([p.kind,p.title,p.time?p.time+' PT':'Flexible time',p.note,p.url,p.day],p))
  if(!plans.length)el($('cards'),'p','Choose an idea or add a plan of your own.')
