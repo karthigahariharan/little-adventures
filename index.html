@@ -12,10 +12,10 @@ nav{justify-content:flex-start;margin-bottom:20px}nav button{background:transpar
 article{background:#fffefa;border:1px solid #e2e0d6;border-radius:19px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;overflow-wrap:anywhere}article p{flex:1;margin:0 0 8px}article small{color:#97502e;text-transform:uppercase}article a,footer{font-size:14px}article .bar{margin-top:8px;justify-content:flex-start}
 dialog{max-width:min(420px,94vw);border:0;padding:25px;border-radius:20px;color:inherit}dialog::backdrop{background:#14372880}label{display:block;margin:14px 0}input,select{display:block;width:100%;font-size:16px}footer{border-top:1px solid #cdd7ce;padding-top:16px}#status{color:#755134;font-size:14px}
 @media(max-width:650px){section{grid-template-columns:1fr}.hero{padding:22px}.hero:before{width:60px;height:60px;right:4%}.hero:after{top:82%;width:40%}h1{font-size:32px}nav{gap:6px}nav button{padding:9px 11px}header{font-size:20px}}
-#sources{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}#tools select{width:auto}</style>
+#sources{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}#tools select{width:auto}.controls,.meta{display:flex;gap:10px;flex-wrap:wrap}.controls label{flex:1 1 120px;margin:6px 0}.controls select{padding:9px 6px}.meta{font-size:13px;justify-content:space-between;margin-top:10px}#weekend:not(:empty){background:#e6efe7;padding:18px;border-radius:18px;margin-top:16px}#cards article{min-width:0}#cards article b{font-size:15px}</style>
 <main><header>✳ Little Adventures <small>KIRKLAND, WA</small></header>
 <div class=hero><small id=week></small><h1>One little outing.<br>One big adventure.</h1></div>
-<nav id=tabs></nav><div class=bar id=tools></div><div id=status role=status></div><section id=cards></section>
+<nav id=tabs></nav><div class=bar id=tools></div><div id=weekend></div><div id=status role=status></div><section id=cards></section>
 <footer><b>Explore local calendars</b><div id="sources"></div><p>Confirm hours, access, tickets and class availability before you go. Plans stay in this browser.</p></footer></main>
 <dialog id=modal><form id=editor><h2 id=heading></h2><label>Plan name<input required maxlength=100 id=nameField></label><label>Counts toward<select id=kind><option>Little</option><option>Big</option></select></label><label>Date<input type=date required id=day></label><label>Time in Kirkland<input type=time id=clock></label><label>Notes or rainy-day backup<input id=note maxlength=300></label><div class=bar><button type=button onclick="modal.close()">Cancel</button><button class=primary>Save plan</button></div></form></dialog>
 <script>
@@ -122,7 +122,7 @@ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles'}).fo
 const date=s=>new Date(s+'T12:00:00Z'), shift=(s,n)=>new Date(+date(s)+86400000*n).toISOString().slice(0,10)
 const monday=shift(today,-((date(today).getUTCDay()+6)%7))
 const fmt=s=>date(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})
-let plans=[],view='Today',offset={},current
+let plans=[],view='Weekend',offset={},current
 try{plans=JSON.parse(localStorage.adventures||'[]')}catch{}
 function save(){try{localStorage.adventures=JSON.stringify(plans)}catch{$('status').textContent='Storage unavailable. Plans last only until reload.'}render()}
 function el(parent,tag,value,cls='',action){
@@ -139,7 +139,7 @@ function edit(a){
  if(a?.[9])$('day').value=$('day').min
  $('day').readOnly=!!a?.[5]&&!a?.[9]
  $('clock').value=a?.[6]||''
- $('note').value=''
+ $('note').value=a?.[0]==='Events'?[a[8],a[3]].join(' · ').slice(0,300):''
  $('modal').showModal()
 }
 $('editor').onsubmit=e=>{
@@ -188,14 +188,106 @@ function card(a,p){
  if(view==='Today'&&type!=='Events')el(bar,'button','Swap','',()=>{swap(a)})
  }
 }
+const seed={"updated": "2026-12-26", "events": [{"title": "Winterfest Train & Village", "city": "Seattle", "venue": "Seattle Center Armory", "date": "2026-12-26", "start": "10:00", "end": "18:00", "price": 0, "setting": "Indoor", "category": "Family", "description": "Watch the miniature train, then look for the smallest building in the village.", "url": "https://seattlecenter.com/events/event-calendar/winterfest-train-and-village-x47967"}, {"title": "Garden d’Lights", "city": "Bellevue", "venue": "Bellevue Botanical Garden", "date": "2026-12-26", "start": "16:30", "end": "21:00", "price": 10, "setting": "Outdoor", "category": "Date", "description": "Check timed entry. Look for the illuminated birds before a warm drink.", "url": "https://bellevuebotanical.org/event/garden-dlights-6/2026-12-26/"}, {"title": "The Dickens Carolers", "city": "Seattle", "venue": "Armory Stage", "date": "2026-12-26", "start": "12:30", "end": "", "price": 0, "setting": "Indoor", "category": "Music", "description": "Hear a four-part holiday set. Pair it with the model train at the same venue.", "url": "https://seattlecenter.com/events/event-calendar/winterfest-entertainment-dickens-carolers"}, {"title": "Issaquah Reindeer Festival", "city": "Issaquah", "venue": "Cougar Mountain Zoo", "date": "2026-12-26", "start": "", "end": "", "price": null, "setting": "Outdoor", "category": "Family", "description": "Check zoo hours and admission before choosing a daytime visit.", "url": "https://www.visitissaquahwa.com/event/issaquah-reindeer-festival-2/2026-12-26/"}, {"title": "W After Dark", "city": "Bellevue", "venue": "W Bellevue, Living Room Bar", "date": "2026-12-26", "start": "20:30", "end": "", "price": null, "setting": "Indoor", "category": "Date", "description": "A late DJ night. Confirm entry rules and cover before going.", "url": "https://www.visitbellevue.com/event/w-after-dark-fridays-%26-saturdays/12589/"}, {"title": "Amazing Bubble Man", "city": "Kirkland", "venue": "Kirkland Performance Center", "date": "2026-12-27", "start": "11:30", "end": "", "price": 34, "setting": "Indoor", "category": "Family", "description": "A live bubble science show. Youth tickets listed at $24. Confirm toddler admission.", "url": "https://www.kpcenter.org/event/amazing-bubble-man-2026-2/"}, {"title": "Amazing Bubble Man", "city": "Kirkland", "venue": "Kirkland Performance Center", "date": "2026-12-27", "start": "14:00", "end": "", "price": 34, "setting": "Indoor", "category": "Family", "description": "Afternoon performance. Youth tickets listed at $24. Check toddler admission.", "url": "https://www.kpcenter.org/event/amazing-bubble-man-2026-2/"}, {"title": "The Studio at SAM: Printmaking", "city": "Seattle", "venue": "Seattle Art Museum", "date": "2026-12-27", "start": "11:00", "end": "15:00", "price": null, "setting": "Indoor", "category": "Class", "description": "Try hands-on printmaking with local artists. Confirm museum admission.", "url": "https://www.seattleartmuseum.org/whats-on/events/the-studio-at-sam-printmaking-dec-27-26"}, {"title": "Shell Holiday Shop", "city": "Issaquah", "venue": "Historic Shell Station", "date": "2026-12-27", "start": "12:00", "end": "18:00", "price": null, "setting": "Indoor", "category": "Market", "description": "Browse jewelry and ceramics from local artists. Pick a favorite glaze.", "url": "https://www.visitissaquahwa.com/event/shell-holiday-shop/2026-12-27/"}, {"title": "Winterfest Train & Village", "city": "Seattle", "venue": "Seattle Center Armory", "date": "2026-12-27", "start": "10:00", "end": "18:00", "price": 0, "setting": "Indoor", "category": "Family", "description": "Watch model trains and explore the miniature village.", "url": "https://seattlecenter.com/events/event-calendar/winterfest-train-and-village-x47967"}]}
+let feed=seed, rain={}, forecast='Checking Kirkland weather…', live='Opening saved edition'
+const saturday=shift(monday,5), sunday=shift(monday,6)
+const pref={range:'All WA',budget:'Any price',hours:'Any time',interest:'Anything',place:'Any setting'}
+try{for(const [k,v] of Object.entries(JSON.parse(localStorage.weekendPrefs||'{}')))if(Object.hasOwn(pref,k))pref[k]=v}catch{}
+function valid(e){
+ return e && ['title','city','venue','category','description','date','start','end','url'].every(k=>typeof e[k]==='string') &&
+ /^https:\/\/[^/]+\//.test(e.url)&&/^\d{4}-\d\d-\d\d$/.test(e.date)&&
+ [e.start,e.end].every(t=>!t||/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) &&
+ (e.price===null||Number.isFinite(e.price)&&e.price>=0)
+}
+function timeNow(){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/Los_Angeles'}).format(new Date())}
+function upcoming(e,now){
+ return e.date>today||e.date===today&&(!e.start||now<(e.end||e.start))
+}
+const east=['Kirkland','Redmond','Bellevue','Woodinville','Issaquah','Bothell','Sammamish','Kenmore']
+const band=e=>east.includes(e.city)?0:e.city==='Seattle'?1:2
+function matches(e){
+ const p=pref
+ return (p.range==='All WA'||(p.range==='Eastside'?band(e)===0:band(e)<2)) &&
+ (p.budget==='Any price'||e.price!==null&&e.price<=({'Free':0,'Up to $20':20,'Up to $50':50})[p.budget]) &&
+ (p.hours==='Any time'||e.start&&(p.hours==='Before noon'?e.start<'12:00':p.hours==='Before 6 pm'?e.start<'18:00':e.start>='18:00')) &&
+ (p.interest==='Anything'||p.interest===e.category) && (p.place==='Any setting'||p.place===e.setting)
+}
+function eventRow(e){
+ const clock=t=>t?((Number(t.slice(0,2))+11)%12+1)+t.slice(2)+(t<'12:00'?' am':' pm'):'Check time'
+ const price=e.price===null?'Check price':e.price===0?'Free':'$'+e.price+' adult'
+ return ['Events',e.title,clock(e.start)+(e.end?' – '+clock(e.end):'')+' · '+price,
+ e.venue+' · '+e.setting+'. '+e.description,e.url,e.date,e.start,band(e)>0?'Big':'Little',e.city,'',e.category]
+}
+function diverse(list){
+ const seen=new Set(),out=[],rest=[...list]
+ while(rest.length){
+  const cost=e=>band(e)*2+(rain[e.date]>=50&&e.setting==='Outdoor'?5:0)+(seen.has(e.category)?4:0)+(seen.has(e.city)?2:0)+(seen.has(e.title)?8:0)+(plans.some(p=>p.title===e.title)?6:0)
+  rest.sort((a,b)=>cost(a)-cost(b)||a.date.localeCompare(b.date)||a.start.localeCompare(b.start))
+  const pick=rest.shift()
+  for(const key of [pick.city,pick.category,pick.title])seen.add(key)
+  out.push(pick)
+ }
+ return out
+}
+function weekend(){
+ const panel=$('weekend')
+ const heading=el(panel,'div','','bar')
+ el(heading,'b',fmt(saturday)+' – '+fmt(sunday))
+ el(heading,'button','Reset filters','',()=>{try{localStorage.removeItem('weekendPrefs')}catch{};for(const k in choices)pref[k]=choices[k][0];render()})
+ const choices={range:['All WA','Eastside','Eastside + Seattle'],budget:['Any price','Free','Up to $20','Up to $50'],hours:['Any time','Before noon','Before 6 pm','Evening'],interest:['Anything','Family','Date','Class','Music','Market','Arts','Food','Outdoors','Sports'],place:['Any setting','Indoor','Outdoor']}
+ const labels=['Area','Adult ticket','Start time','Interest','Setting']
+ const controls=el(panel,'div','','controls')
+ Object.entries(choices).forEach(([k,values],i)=>{
+  const label=el(controls,'label',labels[i]),m=el(label,'select','')
+  values.forEach(v=>el(m,'option',v))
+  m.value=pref[k];m.onchange=()=>{pref[k]=m.value;try{localStorage.weekendPrefs=JSON.stringify(pref)}catch{};render()}
+ })
+ const info=el(panel,'div','','meta')
+ el(info,'span',live+' · '+feed.updated+' · Pacific time')
+ const w=el(info,'a',forecast);w.href='https://open-meteo.com/';w.target='_blank';w.rel='noopener'
+ const now=timeNow(),eligible=feed.events.filter(e=>e.date>=saturday&&e.date<=sunday&&upcoming(e,now))
+ const list=diverse(eligible.filter(matches))
+ if(!list.length){
+  el(panel,'p',eligible.length?'No exact matches. Try a wider area or a different time.':'No remaining listings for this weekend in this edition. Check Events for other dates or Explore for flexible ideas.')
+  el(panel,'button','Browse flexible ideas','primary',()=>{view='Explore';render()})
+  return
+ }
+ const first=list[0],alt=list.find(e=>e.title!==first.title&&e.setting==='Indoor'&&e.date===first.date)||list.find(e=>e.title!==first.title&&e.setting==='Indoor')||list.find(e=>e.title!==first.title)
+ const picks=[first,alt].filter(Boolean)
+ const order=[...picks,...list.filter(e=>!picks.includes(e))]
+ for(const e of order){
+  const row=eventRow(e)
+  if(e===first||e===alt)row[10]=(e===first?'Top pick':e.setting==='Indoor'?'Indoor backup':'Alternative')+' · '+e.category
+  card(row)
+ }
+}
+async function loadWeekend(){
+ const base='https://raw.githubusercontent.com/karthigahariharan/little-adventures/main/weekend.json'
+ const get=async url=>{const r=await fetch(url,{cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();return r.json()}
+ try{const cached=JSON.parse(localStorage.weekendFeed);if(cached?.updated>=seed.updated&&cached.events.length&&cached.events.every(valid))feed=cached}catch{}
+ const update=()=>{if(['Weekend','Today','Events'].includes(view)&&!$('modal').open)render()}
+ get(base).catch(()=>get('./weekend.json')).then(x=>{
+  if(!x.events?.length||!x.events.every(valid)||x.updated<feed.updated)throw Error()
+  feed=x;live='Listings checked';try{localStorage.weekendFeed=JSON.stringify(feed)}catch{}
+ }).catch(()=>live='Saved edition').finally(update)
+ get('https://api.open-meteo.com/v1/forecast?latitude=47.68&longitude=-122.21&daily=precipitation_probability_max&timezone=America%2FLos_Angeles&forecast_days=7').then(({daily})=>{
+  daily.time.forEach((d,i)=>{const p=daily.precipitation_probability_max[i];if(Number.isFinite(p))rain[d]=p})
+  forecast='Kirkland rain · '+[saturday,sunday].filter(d=>d>=today).map(d=>fmt(d)+' '+(rain[d]===undefined?'—':rain[d]+'%')).join(' / ')+' · Open-Meteo'
+ }).catch(()=>forecast='Kirkland forecast unavailable · Open-Meteo').finally(update)
+}
+
 function render(){
+ $('weekend').replaceChildren()
  for(let id of ['tabs','cards','tools'])$(id).replaceChildren()
  $('week').textContent=fmt(monday)+' – '+fmt(shift(monday,6))
  if(view==='My plans')el($('tools'),'small',['Little','Big'].map(k=>k+' '+(plans.some(p=>p.kind===k&&p.day>=monday&&p.day<shift(monday,7)&&p.done)?'✓ done':plans.some(p=>p.kind===k&&p.day>=monday&&p.day<shift(monday,7))?'planned':'open')).join('  ·  '))
- for(let v of ['Today','Explore','Events','Dates','Classes','My plans'])el($('tabs'),'button',v,v===view?'active':'',()=>{view=v;render()})
+ for(let v of ['Weekend','Today','Explore','Events','Dates','Classes','My plans'])el($('tabs'),'button',v,v===view?'active':'',()=>{view=v;render()})
  el($('tools'),'h2',view==='Today'?fmt(today):view==='Events'?'Upcoming events':view)
  el($('tools'),'button','+ Add your own','',()=>edit())
  let events=ideas.filter(a=>a[0]==='Events'&&(a[9]||a[5])>=today).sort((a,b)=>a[5].localeCompare(b[5]))
+ const fresh=feed.events.filter(e=>upcoming(e,timeNow())).map(eventRow)
+ events=[...fresh,...events.filter(a=>!fresh.some(b=>b[1]===a[1]&&b[5]===a[5]))].sort((a,b)=>a[5].localeCompare(b[5]))
+ if(view==='Weekend')return weekend()
  if(view==='Today'){
  const local=events.filter(a=>nearby.includes(a[8]))
  const picks=[...local,...events.filter(a=>!local.includes(a))]
@@ -234,6 +326,12 @@ function showSources(){
   link.href=url;link.target='_blank';link.rel='noopener'
  }
 }
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden||$('modal').open)return
+ if(new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles'}).format(new Date())!==today)location.reload()
+ else if(view==='Weekend')render()
+})
 showSources()
 render()
+loadWeekend()
 </script></html>
