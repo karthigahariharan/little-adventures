@@ -1,0 +1,113 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Little Adventures • Kirkland</title>
+<style>
+*{box-sizing:border-box}body{background:#faf7ef;color:#193f38;margin:0;font:16px/1.5 system-ui}main{max-width:960px;margin:auto;padding:24px 5% 70px}header,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header{font: bold 22px Georgia}small,label{font:600 12px/1.6 system-ui;letter-spacing:.05em}header small{color:#59776a}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#f3dfb5,#f8c29e);border-radius:23px;margin:24px 0;padding:30px;isolation:isolate}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;border-radius:50%;background:#e67b4a;width:110px;height:110px;right:8%;top:16%}
+.hero:after{background:#4e8877;width:60%;height:90%;top:63%;right:-12%;box-shadow:-90px 35px #21584e;transform:rotate(-15deg)}
+h1,h2{font:normal 38px/1.08 Georgia;margin:10px 0;letter-spacing:-.03em}h2{font-size:26px}p{margin:12px 0 18px;color:#405c53}a{color:#206352;text-underline-offset:4px}
+button,input,select{font:inherit;color:inherit;padding:10px 14px;border:1px solid #cad6cc;background:white;border-radius:12px;cursor:pointer;max-width:100%}
+button{font-size:14px;font-weight:600;border-radius:30px}button:hover{border-color:#22584d}button.active,.primary{background:#184d40;color:white;border-color:#184d40}
+nav{justify-content:flex-start;margin-bottom:20px}nav button{background:transparent}section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0 25px}
+article{background:#fffefa;border:1px solid #e2e0d6;border-radius:19px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;overflow-wrap:anywhere}article p{flex:1;margin:0 0 8px}article small{color:#97502e;text-transform:uppercase}article a,footer{font-size:14px}article .bar{margin-top:8px;justify-content:flex-start}
+dialog{max-width:min(420px,94vw);border:0;padding:25px;border-radius:20px;color:inherit}dialog::backdrop{background:#14372880}label{display:block;margin:14px 0}input,select{display:block;width:100%;font-size:16px}footer{border-top:1px solid #cdd7ce;padding-top:16px}#status{color:#755134;font-size:14px}
+@media(max-width:650px){section{grid-template-columns:1fr}.hero{padding:22px}.hero:before{width:60px;height:60px;right:4%}.hero:after{top:82%;width:40%}h1{font-size:32px}nav{gap:6px}nav button{padding:9px 11px}header{font-size:20px}}
+</style>
+<main><header>✳ Little Adventures <small>KIRKLAND, WA</small></header>
+<div class=hero><small id=week></small><h1>One little outing.<br>One big adventure.</h1><div id=score></div></div>
+<nav id=tabs></nav><div class=bar id=tools></div><div id=status role=status></div><section id=cards></section>
+<footer>Explore official calendars &nbsp; <a href="https://www.kirklandwa.gov/Whats-Happening/Community-Events" target=_blank>Kirkland</a> · <a href="https://parks.wa.gov/find-activities/event-calendar" target=_blank>Washington State Parks</a><p>Confirm hours, access, tickets and class availability before you go. Plans stay in this browser.</p></footer></main>
+<dialog id=modal><form id=editor><h2 id=heading></h2><label>Plan name<input required maxlength=100 id=nameField></label><label>Counts toward<select id=kind><option>Little</option><option>Big</option></select></label><label>Date<input type=date required id=day></label><label>Time in Kirkland<input type=time id=clock></label><label>Notes or rainy-day backup<input id=note maxlength=300></label><div class=bar><button type=button onclick="modal.close()">Cancel</button><button class=primary>Save plan</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id)
+const bay='https://www.kirklandwa.gov/Government/Departments/Parks-and-Community-Services/Find-a-Park/Juanita-Bay-Park'
+const paint='https://kirklandartscenter.org/painting-printmaking-amp-other-2d-art-classes/'
+const clay='https://kirklandartscenter.org/ceramics-classes/'
+const hike='https://parks.wa.gov/find-activity/event-calendar/2027/jan/lake-sammamish-first-day-hike'
+const ideas=[
+['Little','A bird walk at Juanita Bay','35 min · Kirkland','Bring coffee. Find one bird on the wetland and sketch its shape before heading home.',bay],
+['Little','A color hunt','20 min · Neighborhood','Pick a shade of blue and photograph five things that match. Make one your phone wallpaper.'],
+['Little','A tiny painting for the foyer','25 min · At home','Draw three birds in one continuous line. Add a single gold detail. Save the sketch for a larger canvas.'],
+['Little','A different way home','15 min · Nearby','Explore a side street on foot and save one surprising detail in a photo.'],
+['Little','Coffee and a postcard','20 min · At home','Make filter coffee, choose a favorite family photo and write three lines to send with it.'],
+['Little','The sound walk','15 min · Outdoors','Take a short walk without headphones. Collect five sounds and pick the one you would miss most.'],
+['Little','A rainy window study','20 min · At home','Paint the view through a window using only two colors. Leave the paper white where the light falls.'],
+['Big','A ferry day on Whidbey','Full day · Mukilteo to Clinton','Check the ferry schedule, pack lunch and explore Langley on foot. Leave the afternoon open for the return crossing.','https://wsdot.com/ferries/schedule/'],
+['Big','A waterfront field journal','Half day · Kirkland','Start at Juanita Bay with a camera. Stop for lunch, then turn your favorite picture into a watercolor at home.',bay],
+['Big','A state park picnic','Half day · Washington','Choose a park program from the calendar. Check access and parking, pack a thermos and add a picnic after the program.','https://parks.wa.gov/find-activities/event-calendar'],
+['Dates','Two sketches, one view','75 min · Juanita Bay','Bring two pencils and warm drinks. Draw the same view separately for ten minutes. Trade sketches, walk together and pick dessert on the way home.',bay],
+['Dates','A café in your living room','45 min · At home','After bedtime, put the phones away. Each choose one dessert and three photos from the year. Tell each other what you remember about them.'],
+['Dates','Clay and dinner for two','An afternoon · Kirkland','Check for a beginner workshop with two seats. Agree on a small object to make for each other, then go for an early dinner.',clay],
+['Classes','Watercolor for the entryway','Kirkland Arts Center','Look for a beginner watercolor session. Bring a reference photo of a bird and practice soft edges for a pair of paintings.',paint],
+['Classes','First steps in ceramics','Kirkland Arts Center','Look for an introductory workshop before committing to a series. Ask about hand-building a small ring dish and when to collect it.',clay],
+['Classes','Try printmaking','Kirkland Arts Center','Check the 2D catalog for a printmaking session. Design a repeating botanical motif to use on greeting cards.',paint],
+['Events','Google Holiday Lights','Feriton Spur Park · Kirkland','Take an evening stroll and choose your favorite display. Check the city listing for hours and other dates.','https://www.kirklandwa.gov/Whats-Happening/Community-Events/Parks-and-Community-Services/Special-Events-Division/Google-Holiday-Lights','2026-12-26','', 'Little'],
+['Events','Lake Sammamish First Day Hike','11 am–noon · Lake Sammamish State Park','Start the year with a ranger-led outing. Check meeting instructions and plan for uneven, muddy ground.',hike,'2027-01-01','11:00','Big'],
+['Events','Rose Hill Meadows restoration','Kirkland · Volunteer outing','Check the city calendar for sign-up and meeting details.','https://www.kirklandwa.gov/Eventbrite/Rose-Hill-Meadows-Park-Habitat-Restoration-Volunteer-Event-2005724092754','2027-01-09','','Big'],
+['Events','Green Kirkland at Highlands Park','1:30–3:30 pm · Kirkland','Choose the Highlands Park session. Pre-register with Green Kirkland.','https://www.kirklandwa.gov/Whats-Happening/Community-Events/Parks-and-Community-Services/Green-Kirkland/MLK-Jr.-Day-of-Service-2027-GKP','2027-01-18','13:30','Big']
+]
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles'}).format(new Date())
+const date=s=>new Date(s+'T12:00:00Z'), shift=(s,n)=>new Date(+date(s)+86400000*n).toISOString().slice(0,10)
+const monday=shift(today,-((date(today).getUTCDay()+6)%7))
+const fmt=s=>date(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})
+let plans=[],view='Today',offset={},current
+try{plans=JSON.parse(localStorage.adventures||'[]')}catch{}
+function save(){try{localStorage.adventures=JSON.stringify(plans)}catch{$('status').textContent='Storage unavailable. Plans last only until reload.'}render()}
+function el(parent,tag,value,cls='',action){
+ const x=document.createElement(tag);x.textContent=value;x.className=cls;if(action)x.onclick=action;parent.append(x);return x
+}
+function edit(a){
+ current=a
+ $('heading').textContent=a?'Make a plan':'Your own adventure'
+ $('nameField').value=a?.[1]||''
+ $('kind').value=a?.[7]||(a?.[0]==='Big'?'Big':'Little')
+ $('day').value=a?.[5]||today
+ $('day').readOnly=!!a?.[5]
+ $('clock').value=a?.[6]||''
+ $('note').value=''
+ $('modal').showModal()
+}
+$('editor').onsubmit=e=>{
+ e.preventDefault()
+ plans.push({title:$('nameField').value,kind:$('kind').value,day:$('day').value,time:$('clock').value,note:$('note').value,url:current?.[4]})
+ $('modal').close();view='My plans';save()
+}
+function card(a,p){
+ const [type,title,place,desc,url,d]=a
+ const c=el($('cards'),'article','')
+ el(c,'small',(d?fmt(d)+' · ':'')+type)
+ el(c,'h2',title);el(c,'b',place);el(c,'p',desc)
+ if(url&&/^https:\/\//.test(url)){let link=el(c,'a',type==='Classes'?'See class schedule ↗':'View details ↗');link.href=url;link.target='_blank';link.rel='noopener'}
+ const bar=el(c,'div','','bar')
+ if(p){
+ el(bar,'button',p.done?'✓ Done · Undo':'Mark done','primary',()=>{p.done=!p.done;save()})
+ el(bar,'button','Remove','',()=>{plans.splice(plans.indexOf(p),1);save()})
+ }else{
+ el(bar,'button','Plan this','primary',()=>edit(a))
+ if(view==='Today'&&type!=='Events')el(bar,'button','Swap','',()=>{offset[type]=(offset[type]||0)+1;render()})
+ }
+}
+function render(){
+ for(let id of ['tabs','cards','tools'])$(id).replaceChildren()
+ $('week').textContent=fmt(monday)+' – '+fmt(shift(monday,6))
+ $('score').textContent=['Little','Big'].map(k=>k+' '+(plans.some(p=>p.kind===k&&p.day>=monday&&p.day<shift(monday,7)&&p.done)?'✓ done':plans.some(p=>p.kind===k&&p.day>=monday&&p.day<shift(monday,7))?'planned':'open')).join('  ·  ')
+ for(let v of ['Today','Events','Dates','Classes','My plans'])el($('tabs'),'button',v,v===view?'active':'',()=>{view=v;render()})
+ el($('tools'),'h2',view==='Today'?fmt(today):view==='Events'?'Upcoming events':view)
+ el($('tools'),'button','+ Add your own','',()=>edit())
+ let events=ideas.filter(a=>a[0]==='Events'&&a[5]>=today).sort((a,b)=>a[5].localeCompare(b[5]))
+ if(view==='Today'){
+ for(let k of ['Little','Big','Dates','Classes']){
+ let pool=ideas.filter(a=>a[0]===k)
+ card(pool[(Math.floor(+date(k==='Big'?monday:today)/86400000)+(offset[k]||0))%pool.length])
+ }
+ events.slice(0,2).forEach(a=>card(a))
+ }else if(view==='My plans'){
+ plans.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time)).forEach(p=>card([p.kind,p.title,p.time?p.time+' PT':'Flexible time',p.note,p.url,p.day],p))
+ if(!plans.length)el($('cards'),'p','Choose an idea or add a plan of your own.')
+ }else if(view==='Events'){
+ events.forEach(a=>card(a))
+ if(!events.length)el($('cards'),'p','No upcoming saved listings. Check the calendars below or refresh the project feed.')
+ }else ideas.filter(a=>a[0]===view).forEach(a=>card(a))
+}
+render()
+</script></html>
