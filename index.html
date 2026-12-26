@@ -12,11 +12,11 @@ nav{justify-content:flex-start;margin-bottom:20px}nav button{background:transpar
 article{background:#fffefa;border:1px solid #e2e0d6;border-radius:19px;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;overflow-wrap:anywhere}article p{flex:1;margin:0 0 8px}article small{color:#97502e;text-transform:uppercase}article a,footer{font-size:14px}article .bar{margin-top:8px;justify-content:flex-start}
 dialog{max-width:min(420px,94vw);border:0;padding:25px;border-radius:20px;color:inherit}dialog::backdrop{background:#14372880}label{display:block;margin:14px 0}input,select{display:block;width:100%;font-size:16px}footer{border-top:1px solid #cdd7ce;padding-top:16px}#status{color:#755134;font-size:14px}
 @media(max-width:650px){section{grid-template-columns:1fr}.hero{padding:22px}.hero:before{width:60px;height:60px;right:4%}.hero:after{top:82%;width:40%}h1{font-size:32px}nav{gap:6px}nav button{padding:9px 11px}header{font-size:20px}}
-</style>
+#sources{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0}#tools select{width:auto}</style>
 <main><header>✳ Little Adventures <small>KIRKLAND, WA</small></header>
 <div class=hero><small id=week></small><h1>One little outing.<br>One big adventure.</h1><div id=score></div></div>
 <nav id=tabs></nav><div class=bar id=tools></div><div id=status role=status></div><section id=cards></section>
-<footer>Explore official calendars &nbsp; <a href="https://www.kirklandwa.gov/Whats-Happening/Community-Events" target=_blank>Kirkland</a> · <a href="https://parks.wa.gov/find-activities/event-calendar" target=_blank>Washington State Parks</a><p>Confirm hours, access, tickets and class availability before you go. Plans stay in this browser.</p></footer></main>
+<footer><b>Explore local calendars</b><div id="sources"></div><p>Confirm hours, access, tickets and class availability before you go. Plans stay in this browser.</p></footer></main>
 <dialog id=modal><form id=editor><h2 id=heading></h2><label>Plan name<input required maxlength=100 id=nameField></label><label>Counts toward<select id=kind><option>Little</option><option>Big</option></select></label><label>Date<input type=date required id=day></label><label>Time in Kirkland<input type=time id=clock></label><label>Notes or rainy-day backup<input id=note maxlength=300></label><div class=bar><button type=button onclick="modal.close()">Cancel</button><button class=primary>Save plan</button></div></form></dialog>
 <script>
 const $=id=>document.getElementById(id)
@@ -24,6 +24,9 @@ const bay='https://www.kirklandwa.gov/Government/Departments/Parks-and-Community
 const paint='https://kirklandartscenter.org/painting-printmaking-amp-other-2d-art-classes/'
 const clay='https://kirklandartscenter.org/ceramics-classes/'
 const hike='https://parks.wa.gov/find-activity/event-calendar/2027/jan/lake-sammamish-first-day-hike'
+const calendars={"Kirkland": "https://www.kirklandwa.gov/Whats-Happening/Community-Events", "Bellevue": "https://bellevuewa.gov/calendar?cat=community-events", "Redmond": "https://experienceredmond.com/events/", "Issaquah": "https://www.visitissaquahwa.com/calendar/", "Woodinville": "https://woodinvillewinecountry.com/events/", "Bothell": "https://www.bothellwa.gov/1453/Events-and-tours", "Seattle": "https://visitseattle.org/things-to-do/events/", "Spokane": "https://www.visitspokane.com/events/type/festivals-major-events/", "Washington festivals & events": "https://stateofwatourism.com/washington-state-events/", "Washington State Parks": "https://parks.wa.gov/find-activities/event-calendar"}
+let area="All Washington"
+const nearby=Object.keys(calendars).slice(0,7)
 const ideas=[
 ['Little','A bird walk at Juanita Bay','35 min · Kirkland','Bring coffee. Find one bird on the wetland and sketch its shape before heading home.',bay],
 ['Little','A color hunt','20 min · Neighborhood','Pick a shade of blue and photograph five things that match. Make one your phone wallpaper.'],
@@ -41,10 +44,20 @@ const ideas=[
 ['Classes','Watercolor for the entryway','Kirkland Arts Center','Look for a beginner watercolor session. Bring a reference photo of a bird and practice soft edges for a pair of paintings.',paint],
 ['Classes','First steps in ceramics','Kirkland Arts Center','Look for an introductory workshop before committing to a series. Ask about hand-building a small ring dish and when to collect it.',clay],
 ['Classes','Try printmaking','Kirkland Arts Center','Check the 2D catalog for a printmaking session. Design a repeating botanical motif to use on greeting cards.',paint],
-['Events','Google Holiday Lights','Feriton Spur Park · Kirkland','Take an evening stroll and choose your favorite display. Check the city listing for hours and other dates.','https://www.kirklandwa.gov/Whats-Happening/Community-Events/Parks-and-Community-Services/Special-Events-Division/Google-Holiday-Lights','2026-12-26','', 'Little'],
-['Events','Lake Sammamish First Day Hike','11 am–noon · Lake Sammamish State Park','Start the year with a ranger-led outing. Check meeting instructions and plan for uneven, muddy ground.',hike,'2027-01-01','11:00','Big'],
-['Events','Rose Hill Meadows restoration','Kirkland · Volunteer outing','Check the city calendar for sign-up and meeting details.','https://www.kirklandwa.gov/Eventbrite/Rose-Hill-Meadows-Park-Habitat-Restoration-Volunteer-Event-2005724092754','2027-01-09','','Big'],
-['Events','Green Kirkland at Highlands Park','1:30–3:30 pm · Kirkland','Choose the Highlands Park session. Pre-register with Green Kirkland.','https://www.kirklandwa.gov/Whats-Happening/Community-Events/Parks-and-Community-Services/Green-Kirkland/MLK-Jr.-Day-of-Service-2027-GKP','2027-01-18','13:30','Big']
+['Dates','A downtown gallery walk','90 min · Bellevue','Pick an arts event on the city calendar, then trade favorite pieces over dessert.',calendars.Bellevue],
+['Big','A Seattle arts afternoon','Half day · Seattle','Choose a matinee or exhibition. Leave an hour for lunch and a walk nearby.',calendars.Seattle],
+['Little','A two-person photo challenge','45 min · Redmond','Walk downtown and photograph three reflections. Compare your favorite shots over coffee.'],
+["Events", "Garden d’Lights", "Bellevue Botanical Garden", "Through Jan 3. Book an evening slot and look for illuminated birds among the flowers.", "https://bellevuebotanical.org/garden-dlights/", "2026-11-28", "", "Little", "Bellevue", "2027-01-03"],
+["Events", "The California Honeydrops", "Mount Baker Theatre · 7:30 pm", "Plan a New Year’s Eve concert trip. Check tickets and your return plan.", "https://stateofwatourism.com/event/the-california-honeydrops/", "2026-12-31", "19:30", "Big", "Bellingham"],
+["Events", "Winter Karneval", "Village of Lights", "Pick a January date and check the festival program and winter travel conditions.", "https://leavenworth.org/event/village-of-lights-winter-karneval-2027/", "2027-01-01", "", "Big", "Leavenworth", "2027-01-31"],
+["Events", "Trivia for two", "Flatstick Pub · 7–9 pm", "Choose a team name over dinner, then play trivia together. Check age and entry rules.", "https://experienceredmond.com/events-calendar-old/map/?tribe-bar-date=2027-01-01", "2027-01-07", "19:00", "Little", "Redmond"],
+["Events", "Boots & Brews line dancing", "Watts Brewing Company · 7–8 pm", "Try a new dance together. Confirm admission and age rules.", "https://experienceredmond.com/events-calendar-old/map/?tribe-bar-date=2027-01-01", "2027-01-07", "19:00", "Little", "Woodinville"],
+["Events", "And Then There Were None", "Village Theatre", "Pick a showtime for this mystery and add an early dinner. Check tickets first.", "https://www.visitissaquahwa.com/calendar/list/?tribe-bar-date=2027-01-01", "2027-01-13", "", "Big", "Issaquah"],
+["Events", "Tết in Seattle", "Seattle Center", "Explore Vietnamese Lunar New Year performances and food at the Armory and Fisher Pavilion.", "https://www.seattlecenter.com/events/featured-events/festal/tet-in-seattle/", "2027-01-30", "", "Big", "Seattle", "2027-01-31"],
+['Events','Google Holiday Lights','Feriton Spur Park · Kirkland','Take an evening stroll and choose your favorite display. Check the city listing for hours and other dates.','https://www.kirklandwa.gov/Whats-Happening/Community-Events/Parks-and-Community-Services/Special-Events-Division/Google-Holiday-Lights','2026-12-26','', 'Little','Kirkland'],
+['Events','Lake Sammamish First Day Hike','11 am–noon · Lake Sammamish State Park','Start the year with a ranger-led outing. Check meeting instructions and plan for uneven, muddy ground.',hike,'2027-01-01','11:00','Big','Issaquah'],
+['Events','Rose Hill Meadows restoration','Kirkland · Volunteer outing','Check the city calendar for sign-up and meeting details.','https://www.kirklandwa.gov/Eventbrite/Rose-Hill-Meadows-Park-Habitat-Restoration-Volunteer-Event-2005724092754','2027-01-09','','Big','Kirkland'],
+['Events','Green Kirkland at Highlands Park','1:30–3:30 pm · Kirkland','Choose the Highlands Park session. Pre-register with Green Kirkland.','https://www.kirklandwa.gov/Whats-Happening/Community-Events/Parks-and-Community-Services/Green-Kirkland/MLK-Jr.-Day-of-Service-2027-GKP','2027-01-18','13:30','Big','Kirkland']
 ]
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Los_Angeles'}).format(new Date())
 const date=s=>new Date(s+'T12:00:00Z'), shift=(s,n)=>new Date(+date(s)+86400000*n).toISOString().slice(0,10)
@@ -62,7 +75,10 @@ function edit(a){
  $('nameField').value=a?.[1]||''
  $('kind').value=a?.[7]||(a?.[0]==='Big'?'Big':'Little')
  $('day').value=a?.[5]||today
- $('day').readOnly=!!a?.[5]
+ $('day').min=a?.[9]?(today>a[5]?today:a[5]):''
+ $('day').max=a?.[9]||''
+ if(a?.[9])$('day').value=$('day').min
+ $('day').readOnly=!!a?.[5]&&!a?.[9]
  $('clock').value=a?.[6]||''
  $('note').value=''
  $('modal').showModal()
@@ -75,7 +91,7 @@ $('editor').onsubmit=e=>{
 function card(a,p){
  const [type,title,place,desc,url,d]=a
  const c=el($('cards'),'article','')
- el(c,'small',(d?fmt(d)+' · ':'')+type)
+ el(c,'small',(d?fmt(d)+' · ':'')+type+(a[8]?' · '+a[8]:'')+(a[9]?' · through '+fmt(a[9]):''))
  el(c,'h2',title);el(c,'b',place);el(c,'p',desc)
  if(url&&/^https:\/\//.test(url)){let link=el(c,'a',type==='Classes'?'See class schedule ↗':'View details ↗');link.href=url;link.target='_blank';link.rel='noopener'}
  const bar=el(c,'div','','bar')
@@ -94,20 +110,38 @@ function render(){
  for(let v of ['Today','Events','Dates','Classes','My plans'])el($('tabs'),'button',v,v===view?'active':'',()=>{view=v;render()})
  el($('tools'),'h2',view==='Today'?fmt(today):view==='Events'?'Upcoming events':view)
  el($('tools'),'button','+ Add your own','',()=>edit())
- let events=ideas.filter(a=>a[0]==='Events'&&a[5]>=today).sort((a,b)=>a[5].localeCompare(b[5]))
+ let events=ideas.filter(a=>a[0]==='Events'&&(a[9]||a[5])>=today).sort((a,b)=>a[5].localeCompare(b[5]))
  if(view==='Today'){
  for(let k of ['Little','Big','Dates','Classes']){
  let pool=ideas.filter(a=>a[0]===k)
  card(pool[(Math.floor(+date(k==='Big'?monday:today)/86400000)+(offset[k]||0))%pool.length])
  }
- events.slice(0,2).forEach(a=>card(a))
+ const local=events.filter(a=>nearby.includes(a[8]))
+ const picks=[...local,...events.filter(a=>!local.includes(a))]
+ const first=picks[0], second=picks.find(a=>a[8]!==first[8])||picks[1]
+ ;[first,second].filter(Boolean).forEach(a=>card(a))
  }else if(view==='My plans'){
  plans.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time)).forEach(p=>card([p.kind,p.title,p.time?p.time+' PT':'Flexible time',p.note,p.url,p.day],p))
  if(!plans.length)el($('cards'),'p','Choose an idea or add a plan of your own.')
  }else if(view==='Events'){
- events.forEach(a=>card(a))
- if(!events.length)el($('cards'),'p','No upcoming saved listings. Check the calendars below or refresh the project feed.')
+ const menu=el($('tools'),'select','')
+ menu.setAttribute('aria-label','Event location')
+ for(const city of new Set(['All Washington','Nearby cities',...nearby,...events.map(a=>a[8])]))el(menu,'option',city)
+ menu.value=area
+ menu.onchange=()=>{area=menu.value;render()}
+ const visible=events.filter(a=>area==='All Washington'||(area==='Nearby cities'?nearby.includes(a[8]):a[8]===area))
+ visible.forEach(a=>card(a))
+ if(!visible.length)el($('cards'),'p','No saved listings for this selection. Browse the calendars below.')
+ $('sources').replaceChildren()
+ showSources()
  }else ideas.filter(a=>a[0]===view).forEach(a=>card(a))
 }
+function showSources(){
+ for(const [name,url] of Object.entries(calendars)){
+  const link=el($('sources'),'a',name+' ↗')
+  link.href=url;link.target='_blank';link.rel='noopener'
+ }
+}
+showSources()
 render()
 </script></html>
